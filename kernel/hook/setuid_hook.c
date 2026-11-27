@@ -47,10 +47,6 @@ static inline bool is_zygote_normal_app_uid(uid_t uid)
 extern u32 susfs_zygote_sid;
 extern struct work_struct susfs_extra_works;
 
-#ifdef CONFIG_SUSFS_TRY_UMOUNT
-extern void susfs_try_umount(uid_t uid);
-#endif // #ifdef CONFIG_SUSFS_TRY_UMOUNT
-
 /*
  * Re-run the sus_path loop after a zygote spawned process changed its uid.
  * SUSFS v2.3.0 implements this through the susfs_extra_works workqueue.
@@ -129,11 +125,7 @@ int ksu_handle_setresuid(uid_t old_uid, uid_t new_uid)
 
 do_umount:
     // Handle kernel umount
-#ifndef CONFIG_SUSFS_TRY_UMOUNT
     ksu_handle_umount(old_uid, new_uid);
-#else
-    susfs_try_umount(new_uid);
-#endif // #ifndef CONFIG_SUSFS_TRY_UMOUNT
 
     // Handle extra susfs work
     ksu_handle_extra_susfs_work();
