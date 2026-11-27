@@ -10,6 +10,10 @@
 #include <linux/types.h>
 #include <linux/version.h>
 
+#if defined(CONFIG_SUSFS_PRIORITY_UID_FILTER) || defined(CONFIG_SUSFS_SUS_PATH)
+#include <linux/susfs.h>
+#endif
+
 #include "policy/allowlist.h"
 #include "manager/apk_sign.h"
 #include "klog.h" // IWYU pragma: keep
@@ -423,6 +427,14 @@ out:
 out_revert_cred:
 	revert_creds(old_cred);
 	mutex_unlock(&throne_tracker_mutex);
+#ifdef CONFIG_SUSFS_PRIORITY_UID_FILTER
+    // Refresh after tracking completes, including deferred scans.
+    susfs_parse_priority_app_strings();
+#endif
+#ifdef CONFIG_SUSFS_SUS_PATH
+    // Renew the sus path uid bitmap filter
+    susfs_parse_sus_path_app_strings();
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_PATH
 }
 
 void __init ksu_throne_tracker_init()

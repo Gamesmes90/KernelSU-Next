@@ -172,3 +172,7 @@ void *ksu_compat_kvrealloc(const void *p, size_t oldsize, size_t newsize,
 	return newp;
 }
 #endif
+
+#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 3, 0) && defined(CONFIG_KSU_SUSFS)
+#error SUSFS is only support in kernel 4.3+
+#endif
