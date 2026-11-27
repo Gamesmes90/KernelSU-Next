@@ -83,7 +83,7 @@ static void ksu_sys_umount(const char *mnt, int flags)
 
 #endif
 
-#if !defined(CONFIG_SUSFS) || !defined(CONFIG_SUSFS_TRY_UMOUNT)
+#if !defined(CONFIG_SUSFS)
 static void try_umount(const char *mnt, int flags)
 #else
 void try_umount(const char *mnt, int flags)
@@ -107,7 +107,6 @@ struct umount_tw {
 	struct callback_head cb;
 };
 
-#if !defined(CONFIG_SUSFS) || !defined(CONFIG_SUSFS_TRY_UMOUNT)
 static void umount_tw_func(struct callback_head *cb)
 {
 	struct umount_tw *tw = container_of(cb, struct umount_tw, cb);
@@ -129,7 +128,6 @@ static void umount_tw_func(struct callback_head *cb)
 int ksu_handle_umount(uid_t old_uid, uid_t new_uid)
 {
 	struct umount_tw *tw;
-#if defined(CONFIG_SUSFS) || !defined(CONFIG_SUSFS_TRY_UMOUNT)
 	// if there isn't any module mounted, just ignore it!
 	if (!ksu_module_mounted) {
 		return 0;
@@ -168,7 +166,6 @@ int ksu_handle_umount(uid_t old_uid, uid_t new_uid)
 			current->pid);
 		return 0;
 	}
-#endif // #if defined(CONFIG_SUSFS) || !defined(CONFIG_SUSFS_TRY_UMOUNT)
 	// umount the target mnt
 	pr_info("handle umount for uid: %d, pid: %d\n", new_uid, current->pid);
 
@@ -186,7 +183,6 @@ int ksu_handle_umount(uid_t old_uid, uid_t new_uid)
 
 	return 0;
 }
-#endif // #if defined(CONFIG_SUSFS) || !defined(CONFIG_SUSFS_TRY_UMOUNT)
 
 void __init ksu_kernel_umount_init(void)
 {
