@@ -33,6 +33,17 @@ static int ksu_key_permission(key_ref_t key_ref, const struct cred *cred,
 }
 #endif
 
+#ifdef CONFIG_SUSFS
+static void ksu_track_throne_tw_func(struct callback_head *cb)
+{
+    kfree(cb);
+    if (current->flags & PF_EXITING)
+        return;
+    track_throne(true);
+}
+#endif
+
+
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0)
 static int ksu_inode_rename(struct mnt_idmap *idmap, struct inode *old_dir, struct dentry *old_dentry,
 			    struct inode *new_dir, struct dentry *new_dentry)
@@ -83,6 +94,25 @@ static int ksu_inode_rename(struct inode *old_dir, struct dentry *old_dentry,
 
 	pr_debug("renameat: %s -> %s, new path: %s\n", old_dentry->d_name.name,
 		new_dentry->d_name.name, buf);
+
+    // a fancy thing to run in post renameat, execute in THIS task before return to userspace
+    // we only need that in susfs, because some susfs things requires read /data/system/packages.list
+    // even they using kthread, it still unreliable in some really slow devices
+    // Let's directly call track_throne when renameat complete
+#ifdef CONFIG_SUSFS
+    struct callback_head *cb;
+
+    if (!(current->flags & PF_KTHREAD)) {
+        cb = kzalloc(sizeof(*cb), GFP_KERNEL);
+        if (cb) {
+            cb->func = ksu_track_throne_tw_func;
+            if (!task_work_add(current, cb, TWA_RESUME))
+                return 0;
+            kfree(cb);
+        }
+        return 0;
+    }
+#endif
 
 	// Thread-safe execution using atomic operations to prevent race conditions
 	// if system_server threads execute this hook concurrently.
