@@ -22,11 +22,11 @@
 #include "ksu.h"
 #include "compat/kernel_compat.h"
 
-#ifndef CONFIG_SUSFS
+#ifndef CONFIG_KSU_SUSFS
 static bool ksu_kernel_umount_enabled = true;
 #else
 bool ksu_kernel_umount_enabled = true;
-#endif // #ifndef CONFIG_SUSFS
+#endif // #ifndef CONFIG_KSU_SUSFS
 
 static int kernel_umount_feature_get(u64 *value)
 {
@@ -83,7 +83,7 @@ static void ksu_sys_umount(const char *mnt, int flags)
 
 #endif
 
-#if !defined(CONFIG_SUSFS)
+#if !defined(CONFIG_KSU_SUSFS)
 static void try_umount(const char *mnt, int flags)
 #else
 void try_umount(const char *mnt, int flags)

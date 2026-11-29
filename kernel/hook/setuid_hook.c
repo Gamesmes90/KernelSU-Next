@@ -25,13 +25,13 @@
 #include "hook/hook_manager.h"
 #include "feature/kernel_umount.h"
 #include "compat/kernel_compat.h"
-#ifdef CONFIG_SUSFS
+#ifdef CONFIG_KSU_SUSFS
 #include <linux/susfs_def.h>
 #include <linux/workqueue.h>
 #include "selinux/selinux.h"
-#endif // #ifdef CONFIG_SUSFS
+#endif // #ifdef CONFIG_KSU_SUSFS
 
-#ifdef CONFIG_SUSFS
+#ifdef CONFIG_KSU_SUSFS
 static inline bool is_zygote_isolated_service_uid(uid_t uid)
 {
     uid %= 100000;
@@ -58,23 +58,23 @@ static inline void ksu_handle_extra_susfs_work(void)
 
     schedule_work(&susfs_extra_works);
 }
-#endif // #ifdef CONFIG_SUSFS
+#endif // #ifdef CONFIG_KSU_SUSFS
 
 int ksu_handle_setresuid(uid_t old_uid, uid_t new_uid)
 {
     // we rely on the fact that zygote always call setresuid(3) with same uids
-#ifdef CONFIG_SUSFS
+#ifdef CONFIG_KSU_SUSFS
     // We only interest in process spwaned by zygote
     if (!susfs_is_sid_equal(current_cred(), susfs_zygote_sid)) {
         return 0;
     }
-#endif // #ifdef CONFIG_SUSFS
-#ifdef CONFIG_SUSFS_SUS_MOUNT
+#endif // #ifdef CONFIG_KSU_SUSFS
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
     // Check if spawned process is isolated service first, and force to do umount if so  
     if (is_zygote_isolated_service_uid(new_uid)) {
         goto do_umount;
     }
-#endif // #ifdef CONFIG_SUSFS_SUS_MOUNT
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
 
     pr_info("handle_setresuid from %d to %d\n", old_uid, new_uid);
 
@@ -120,7 +120,7 @@ int ksu_handle_setresuid(uid_t old_uid, uid_t new_uid)
 #endif
     }
 
-#ifdef CONFIG_SUSFS
+#ifdef CONFIG_KSU_SUSFS
     return 0;
 
 do_umount:
@@ -138,7 +138,7 @@ do_umount:
     ksu_handle_umount(old_uid, new_uid);
 
     return 0;
-#endif // #ifdef CONFIG_SUSFS
+#endif // #ifdef CONFIG_KSU_SUSFS
 }
 
 void __init ksu_setuid_hook_init(void)

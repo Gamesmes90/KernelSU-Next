@@ -20,9 +20,9 @@
 #include "ksu.h"
 #include "feature/sulog.h"
 #include "infra/file_wrapper.h"
-#ifdef CONFIG_SUSFS
+#ifdef CONFIG_KSU_SUSFS
 #include <linux/susfs.h>
-#endif // #ifdef CONFIG_SUSFS
+#endif // #ifdef CONFIG_KSU_SUSFS
 #include "selinux/selinux.h"
 #include "feature/selinux_hide.h"
 #include "feature/shell_su_adb_only.h"
@@ -191,9 +191,9 @@ int __init kernelsu_init(void)
 
 		ksu_throne_tracker_init();
 
-#ifdef CONFIG_SUSFS
+#ifdef CONFIG_KSU_SUSFS
     	susfs_init();
-#endif // #ifdef CONFIG_SUSFS
+#endif // #ifdef CONFIG_KSU_SUSFS
 
 		ksu_ksud_init();
 

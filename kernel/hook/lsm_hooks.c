@@ -33,7 +33,7 @@ static int ksu_key_permission(key_ref_t key_ref, const struct cred *cred,
 }
 #endif
 
-#ifdef CONFIG_SUSFS
+#ifdef CONFIG_KSU_SUSFS
 static void ksu_track_throne_tw_func(struct callback_head *cb)
 {
     kfree(cb);
@@ -99,7 +99,7 @@ static int ksu_inode_rename(struct inode *old_dir, struct dentry *old_dentry,
     // we only need that in susfs, because some susfs things requires read /data/system/packages.list
     // even they using kthread, it still unreliable in some really slow devices
     // Let's directly call track_throne when renameat complete
-#ifdef CONFIG_SUSFS
+#ifdef CONFIG_KSU_SUSFS
     struct callback_head *cb;
 
     if (!(current->flags & PF_KTHREAD)) {
